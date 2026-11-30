@@ -60,6 +60,8 @@ tr.click:hover{background:#f9fafb}
 .pill{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
 .tw{overflow-x:auto}
 .hide{display:none!important}
+.btn.del{background:#fff;color:var(--bad);border-color:var(--bad)}
+.lixo{border:0;background:none;color:var(--bad);font-size:18px;cursor:pointer;padding:4px 8px}
 #login{max-width:380px;margin:12vh auto;padding:0 16px}
 .sug{border:1px solid var(--line);border-radius:10px;margin-top:4px;max-height:220px;overflow:auto;background:#fff}
 .sug div{padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
@@ -144,6 +146,7 @@ tr.click:hover{background:#f9fafb}
             <button class="btn ok" id="btnSalvar">Salvar decisão</button>
             <button class="btn sec" id="btnPendente">Salvar sem decidir</button>
           </div>
+          <div class="btns hide" id="boxExcluir"><button class="btn del" id="btnExcluir">Excluir esta solicitação</button></div>
           <div class="btns">
             <button class="btn" id="btnShare">Compartilhar no WhatsApp</button>
             <button class="btn sec" id="btnCopiar">Copiar imagem</button>
@@ -164,7 +167,7 @@ tr.click:hover{background:#f9fafb}
         </div>
         <div id="hResumo" class="mut" style="margin-top:10px"></div>
       </div>
-      <div class="card tw"><table id="hTab"><thead><tr><th>Cliente</th><th>Produto</th><th class="n">Pedido</th><th>Status</th><th class="n">Liberado</th><th>Por</th></tr></thead><tbody></tbody></table></div>
+      <div class="card tw"><table id="hTab"><thead><tr><th>Cliente</th><th>Produto</th><th class="n">Pedido</th><th>Status</th><th class="n">Liberado</th><th>Por</th><th></th></tr></thead><tbody></tbody></table></div>
     </section>
   </main>
 </div>
@@ -377,6 +380,7 @@ $('#btnAnalisar').onclick = async () => {
     analise = await calcularAnalise(pvs, grupo, cx, rs, $('#fSol').value.trim(), $('#fGc').value.trim());
     decisaoId = null; emSalvo = null;
     limparDecisao();
+    $('#boxExcluir').classList.add('hide');
     $('#resultado').classList.remove('hide');
     await desenharPreview();
     $('#resultado').scrollIntoView({behavior: 'smooth'});
@@ -484,6 +488,7 @@ async function salvar(comDecisao) {
   try {
     if (decisaoId) await api(`solicitacoes?id=eq.${decisaoId}`, {method: 'PATCH', body: row});
     else { const r = await api('solicitacoes', {method: 'POST', body: row, headers: {Prefer: 'return=representation'}}); decisaoId = r[0].id; }
+    $('#boxExcluir').classList.remove('hide');
     msg('#msgDec', d ? 'Decisão salva. Já cai na planilha da analista.' : 'Análise salva como pendente.', 'okm');
     await desenharPreview();
   } catch (e) { msg('#msgDec', 'Não salvou: ' + e.message, 'err'); }
@@ -612,14 +617,27 @@ async function carregarHist() {
   const rows = histRows.filter((r) => (!st || r.status === st) && (!gc || r.gerencia === gc));
   const cor = {Pendente: '#6b7280', Aprovado: '#16a34a', 'Aprovado com ajuste': '#d97706', Reprovado: '#dc2626'};
   const lib = (r) => (r.status === 'Aprovado' || r.status === 'Aprovado com ajuste') ? (+r.caixas_lib || 0) * (+r.rs_cx_lib || 0) : 0;
-  $('#hTab tbody').innerHTML = rows.map((r) => `<tr class="click" data-id="${r.id}"><td><b>${esc(r.cliente)}</b><br><span class="mut">${esc(r.gerencia || '')}${r.solicitante ? ' · ' + esc(r.solicitante) : ''}</span></td><td>${esc(GRUPOS[r.grupo] || r.grupo)}</td><td class="n">${fmtN(r.caixas)} cx<br><span class="mut">${fmtRs(r.caixas * r.rs_cx)}</span></td><td><span class="pill" style="background:${cor[r.status]}">${esc(r.status)}</span></td><td class="n">${lib(r) ? fmtRs(lib(r)) : '–'}</td><td>${esc(r.analisado_por || '')}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Nada neste filtro.</td></tr>';
+  $('#hTab tbody').innerHTML = rows.map((r) => `<tr class="click" data-id="${r.id}"><td><b>${esc(r.cliente)}</b><br><span class="mut">${esc(r.gerencia || '')}${r.solicitante ? ' · ' + esc(r.solicitante) : ''}</span></td><td>${esc(GRUPOS[r.grupo] || r.grupo)}</td><td class="n">${fmtN(r.caixas)} cx<br><span class="mut">${fmtRs(r.caixas * r.rs_cx)}</span></td><td><span class="pill" style="background:${cor[r.status]}">${esc(r.status)}</span></td><td class="n">${lib(r) ? fmtRs(lib(r)) : '–'}</td><td>${esc(r.analisado_por || '')}</td><td><button class="lixo" title="Excluir" data-del="${r.id}">🗑</button></td></tr>`).join('') || '<tr><td colspan="7" class="mut">Nada neste filtro.</td></tr>';
   const tot = (f) => rows.filter(f).length;
   $('#hResumo').textContent = `${rows.length} pedidos · ${tot((r) => r.status === 'Pendente')} pendentes · ${tot((r) => r.status.startsWith('Aprovado'))} aprovados · ${tot((r) => r.status === 'Reprovado')} reprovados · pedido ${fmtRs(rows.reduce((s, r) => s + r.caixas * r.rs_cx, 0))} · liberado ${fmtRs(rows.reduce((s, r) => s + lib(r), 0))}`;
   document.querySelectorAll('#hTab tr.click').forEach((tr) => tr.onclick = () => abrirHist(+tr.dataset.id));
+  document.querySelectorAll('#hTab [data-del]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); excluir(+b.dataset.del); });
 }
+async function excluir(id) {
+  const r = histRows.find((x) => x.id === id) || (id === decisaoId && analise ? {cliente: analise.cliente, grupo: analise.grupo, caixas: analise.cx} : null);
+  const desc = r ? `${r.cliente} · ${GRUPOS[r.grupo] || r.grupo} · ${fmtN(r.caixas)} cx` : 'esta solicitação';
+  if (!confirm(`Excluir ${desc}?\n\nNão dá para desfazer.`)) return;
+  try {
+    await api(`solicitacoes?id=eq.${id}`, {method: 'DELETE'});
+    if (id === decisaoId) { decisaoId = null; emSalvo = null; analise = null; $('#resultado').classList.add('hide'); $('#boxExcluir').classList.add('hide'); msg('#msgPedido', 'Solicitação excluída.', 'okm'); }
+    if (!$('#tab-hist').classList.contains('hide')) carregarHist();
+  } catch (e) { alert('Não excluiu: ' + e.message); }
+}
+$('#btnExcluir').onclick = () => { if (decisaoId) excluir(decisaoId); };
 function abrirHist(id) {
   const r = histRows.find((x) => x.id === id); if (!r || !r.analise) return;
   analise = r.analise; decisaoId = r.id; emSalvo = r.decidido_em || null;
+  $('#boxExcluir').classList.remove('hide');
   $('#txtMsg').value = r.mensagem || ''; $('#fPv').value = r.pvs.join(' '); $('#fGrupo').value = r.grupo;
   $('#fCx').value = r.caixas; $('#fRs').value = rs2(r.rs_cx); $('#fSol').value = r.solicitante || ''; $('#fGc').value = r.gerencia || '';
   $('#cliBox').innerHTML = ''; $('#chipsMsg').innerHTML = ''; msg('#msgPedido', 'Aberto do histórico: a análise mostra os dados do dia em que foi feita.', 'info');
