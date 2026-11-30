@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2937">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Verba Adicional Still</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--fg:#111827;--mut:#6b7280;--line:#e5e7eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--pri:#1f2937;--blue:#1d4ed8;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);font-size:15px}
+header{background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.topo{position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;flex:1}
+header small{opacity:.7;font-size:12px;display:block;font-weight:400}
+header button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
+nav{display:flex;gap:4px;background:var(--panel);border-bottom:1px solid var(--line);padding:0 8px;overflow-x:auto}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--fg);border-color:var(--pri);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:var(--fg)}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:10px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:#fff;color:var(--pri)}
+.btn.ok{background:var(--ok);border-color:var(--ok)}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btns .btn{flex:1 1 150px}
+.mut{color:var(--mut);font-size:13px}
+.msg{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
+.msg.err{background:#fee2e2;color:#991b1b}
+.msg.info{background:#eff6ff;color:#1e40af}
+.msg.okm{background:#dcfce7;color:#166534}
+.cli{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+.cli b{font-size:15px}
+.lojas{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.lojas label{display:flex;align-items:center;gap:6px;margin:0;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--fg);font-size:13px}
+.lojas input{width:auto;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:#fff;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+#preview img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.status{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.status label{margin:0;text-align:center;border:1px solid #d1d5db;border-radius:10px;padding:10px 4px;color:var(--fg);font-weight:600;cursor:pointer;font-size:13px}
+.status input{display:none}
+.status label.s1.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.status label.s2.on{background:var(--warn);color:#fff;border-color:var(--warn)}
+.status label.s3.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}
+tr.click:hover{background:#f9fafb}
+.pill{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.tw{overflow-x:auto}
+.hide{display:none!important}
+#login{max-width:380px;margin:12vh auto;padding:0 16px}
+.sug{border:1px solid var(--line);border-radius:10px;margin-top:4px;max-height:220px;overflow:auto;background:#fff}
+.sug div{padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.sug div:hover{background:#f3f4f6}
+@media (max-width:600px){main{padding:10px}.card{padding:12px}}
+</style>
+</head>
+<body>
+
+<div id="login" class="hide">
+  <div class="card">
+    <h2>Verba Adicional Still</h2>
+    <label>E-mail</label><input id="lgEmail" type="email" autocomplete="username">
+    <label>Senha</label><input id="lgSenha" type="password" autocomplete="current-password">
+    <div class="btns"><button class="btn" id="lgBtn">Entrar</button></div>
+    <div id="lgMsg"></div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <div class="topo">
+  <header>
+    <h1>Verba Adicional Still<small id="hdrDados">carregando…</small></h1>
+    <button id="btnSair">Sair</button>
+  </header>
+  <nav>
+    <button data-tab="nova" class="on">Nova análise</button>
+    <button data-tab="hist">Histórico</button>
+  </nav>
+  </div>
+  <main>
+    <!-- ================= NOVA ANÁLISE ================= -->
+    <section id="tab-nova">
+      <div class="card" id="cardPedido">
+        <h2>Pedido</h2>
+        <label>Cole aqui a mensagem do WhatsApp (opcional)</label>
+        <textarea id="txtMsg" placeholder="SOLICITAÇÃO DE VERBA ADICIONAL STILL 💸&#10;PV : 1211312&#10;MARCA : dv frut&#10;QUANTIDADE : 300cx&#10;INVESTIMENTO POR CX : 1,50"></textarea>
+        <div class="btns" style="margin-top:8px"><button class="btn sec" id="btnLer">Ler mensagem</button></div>
+        <div id="chipsMsg" class="chips"></div>
+
+        <label>PV (ou nome do cliente)</label>
+        <input id="fPv" placeholder="Ex.: 1138325 ou vários: 1138325 1142919" autocomplete="off">
+        <div id="sugPv" class="sug hide"></div>
+        <div id="cliBox"></div>
+
+        <div class="row">
+          <div><label>Produto</label>
+            <select id="fGrupo"><option value="FRUT15">Del Valle Frut 1,5L</option><option value="NEC1L">Del Valle Néctar 1L</option><option value="PWR500">Powerade 500ml</option></select></div>
+          <div><label>Caixas pedidas</label><input id="fCx" inputmode="numeric" placeholder="300"></div>
+          <div><label>R$ por caixa pedido</label><input id="fRs" inputmode="decimal" placeholder="1,50"></div>
+        </div>
+        <div class="row">
+          <div><label>Solicitante</label><input id="fSol" placeholder="Nome de quem pediu"></div>
+          <div><label>Gerência</label><input id="fGc" placeholder="Preenche sozinho pelo PV"></div>
+        </div>
+        <div class="btns"><button class="btn" id="btnAnalisar">Analisar</button></div>
+        <div id="msgPedido"></div>
+      </div>
+
+      <div id="resultado" class="hide">
+        <div class="card">
+          <h2>Análise</h2>
+          <div id="preview"></div>
+        </div>
+        <div class="card">
+          <h2>Decisão</h2>
+          <div class="status" id="stBox">
+            <label class="s1"><input type="radio" name="st" value="Aprovado">Aprovar</label>
+            <label class="s2"><input type="radio" name="st" value="Aprovado com ajuste">Aprovar c/ ajuste</label>
+            <label class="s3"><input type="radio" name="st" value="Reprovado">Reprovar</label>
+          </div>
+          <div class="row" id="ajusteBox">
+            <div><label>Caixas liberadas</label><input id="dCx" inputmode="numeric"></div>
+            <div><label>R$ por caixa liberado</label><input id="dRs" inputmode="decimal"></div>
+          </div>
+          <label>Motivo / condição</label>
+          <textarea id="dMotivo" placeholder="Ex.: aprovado só o volume acima de out (300 cx); cliente já comprou o pedido em nov; condicionar a exposição em ponta…"></textarea>
+          <label>Analisado por</label>
+          <input id="dPor" list="listaPor" placeholder="Seu nome">
+          <datalist id="listaPor"></datalist>
+          <div class="btns">
+            <button class="btn ok" id="btnSalvar">Salvar decisão</button>
+            <button class="btn sec" id="btnPendente">Salvar sem decidir</button>
+          </div>
+          <div class="btns">
+            <button class="btn" id="btnShare">Compartilhar no WhatsApp</button>
+            <button class="btn sec" id="btnCopiar">Copiar imagem</button>
+            <button class="btn sec" id="btnBaixar">Baixar imagem</button>
+          </div>
+          <div id="msgDec"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HISTÓRICO ================= -->
+    <section id="tab-hist" class="hide">
+      <div class="card">
+        <div class="row">
+          <div><label>Mês</label><select id="hMes"></select></div>
+          <div><label>Status</label><select id="hSt"><option value="">Todos</option><option>Pendente</option><option>Aprovado</option><option>Aprovado com ajuste</option><option>Reprovado</option></select></div>
+          <div><label>Gerência</label><select id="hGc"><option value="">Todas</option></select></div>
+        </div>
+        <div id="hResumo" class="mut" style="margin-top:10px"></div>
+      </div>
+      <div class="card tw"><table id="hTab"><thead><tr><th>Cliente</th><th>Produto</th><th class="n">Pedido</th><th>Status</th><th class="n">Liberado</th><th>Por</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// ===================== CONFIGURAÇÃO =====================
+const SUPA_URL = 'https://larnroqqufzfdtcmnwrq.supabase.co';
+const SUPA_KEY = 'sb_publishable_Hm7uWJdqfq3DuoTMLaSRdw_4RpgYdP2';
+const TOL = 0.10;         // até 10% acima ainda conta como "mesmo volume"
+const N_HIST = 6;         // meses de histórico antes do mês atual
+const GRUPOS = {FRUT15: 'Del Valle Frut 1,5L', NEC1L: 'Del Valle Néctar 1L', PWR500: 'Powerade 500ml'};
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESES_L = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+// ===================== utilitários =====================
+const $ = (s) => document.querySelector(s);
+const fmtN = (v) => (Math.round(+v || 0)).toLocaleString('pt-BR');
+const fmtRs = (v) => 'R$ ' + (+v || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const rs2 = (v) => (+v || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parseCx(s) { s = String(s || '').trim().replace(/\s/g, ''); if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); s = s.replace(',', '.'); const v = parseFloat(s); return isFinite(v) ? v : null; }
+function parseRs(s) { s = String(s || '').replace(/R\$|\s/gi, ''); s = s.replace(',', '.'); const v = parseFloat(s); return isFinite(v) ? v : null; }
+function amHoje() { const d = new Date(); return d.getFullYear() * 100 + d.getMonth() + 1; }
+function amAdd(am, k) { let y = Math.floor(am / 100), m = am % 100 + k; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y * 100 + m; }
+const amLabel = (am) => MESES[am % 100 - 1];
+const amLongo = (am) => MESES_L[am % 100 - 1] + '/' + Math.floor(am / 100);
+function msg(el, txt, tipo) { const d = typeof el === 'string' ? $(el) : el; d.innerHTML = txt ? `<div class="msg ${tipo || 'info'}">${esc(txt)}</div>` : ''; }
+function nomeRede(ka) { return String(ka || '').replace(/^\d+\s+/, '').trim(); }
+const semRede = (ka) => !ka || /indeterminado|nulo/i.test(ka);
+
+// ===================== Supabase (REST direto) =====================
+let sessao = null;
+function salvarSessao(s) { sessao = s; try { localStorage.setItem('vs_sessao', JSON.stringify(s)); } catch (e) {} }
+function lerSessao() { try { return JSON.parse(localStorage.getItem('vs_sessao') || 'null'); } catch (e) { return null; } }
+async function auth(body, tipo) {
+  const r = await fetch(`${SUPA_URL}/auth/v1/token?grant_type=${tipo}`, {method: 'POST', headers: {apikey: SUPA_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || 'Falha no login');
+  salvarSessao({access_token: j.access_token, refresh_token: j.refresh_token, expira: Date.now() + (j.expires_in - 60) * 1000});
+}
+async function token() {
+  if (!sessao) throw new Error('sem sessão');
+  if (Date.now() > sessao.expira) await auth({refresh_token: sessao.refresh_token}, 'refresh_token');
+  return sessao.access_token;
+}
+async function api(path, opt = {}) {
+  const t = await token();
+  const r = await fetch(`${SUPA_URL}/rest/v1/${path}`, {
+    method: opt.method || 'GET',
+    headers: Object.assign({apikey: SUPA_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json'}, opt.headers || {}),
+    body: opt.body ? JSON.stringify(opt.body) : undefined
+  });
+  if (r.status === 401) { sair(); throw new Error('Sessão expirada, entre de novo.'); }
+  const txt = await r.text();
+  const j = txt ? JSON.parse(txt) : null;
+  if (!r.ok) throw new Error((j && (j.message || j.hint)) || ('Erro ' + r.status));
+  return j;
+}
+const inList = (arr) => '(' + arr.map((x) => '"' + String(x).replace(/"/g, '') + '"').join(',') + ')';
+
+// ===================== login =====================
+async function iniciar() {
+  sessao = lerSessao();
+  if (sessao) {
+    try { await token(); return mostrarApp(); } catch (e) { sessao = null; }
+  }
+  $('#login').classList.remove('hide');
+}
+$('#lgBtn').onclick = async () => {
+  msg('#lgMsg', '');
+  try { await auth({email: $('#lgEmail').value.trim(), password: $('#lgSenha').value}, 'password'); $('#login').classList.add('hide'); mostrarApp(); }
+  catch (e) { msg('#lgMsg', 'Não entrou: ' + e.message, 'err'); }
+};
+$('#lgSenha').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#lgBtn').click(); });
+function sair() { try { localStorage.removeItem('vs_sessao'); } catch (e) {} sessao = null; $('#app').classList.add('hide'); $('#login').classList.remove('hide'); }
+$('#btnSair').onclick = sair;
+
+async function mostrarApp() {
+  $('#app').classList.remove('hide');
+  const por = localStorage.getItem('vs_por'); if (por) $('#dPor').value = por;
+  try {
+    const s = await api('rpc/status_dados', {method: 'POST', body: {}});
+    const d = s && s.venda_em ? new Date(s.venda_em) : null;
+    $('#hdrDados').textContent = d ? 'Venda atualizada em ' + d.toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : 'Venda ainda não enviada pela planilha';
+  } catch (e) { $('#hdrDados').textContent = ''; }
+  montarMesesHist();
+}
+
+// ===================== abas =====================
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+  ['nova', 'hist'].forEach((t) => $('#tab-' + t).classList.toggle('hide', t !== b.dataset.tab));
+  if (b.dataset.tab === 'hist') carregarHist();
+});
+
+// ===================== leitura da mensagem do WhatsApp =====================
+function lerMensagem(txt) {
+  const blocos = txt.split(/(?=SOLICITA[ÇC][ÃA]O)/i).map((b) => b.trim()).filter((b) => b.length > 3);
+  const lista = (blocos.length ? blocos : [txt]).map(lerBloco).filter((p) => p.pvs.length || p.cx);
+  return lista;
+}
+function lerBloco(b) {
+  const linhas = b.replace(/\[\d{1,2}:\d{2},\s*\d{2}\/\d{2}\/\d{4}\][^:]*:/g, '\n').split(/\n/).map((l) => l.trim());
+  const campo = (re) => { for (const l of linhas) { const m = l.match(re); if (m) return m[1].trim(); } return ''; };
+  const p = {pvs: [], grupo: '', cx: null, rs: null, sol: '', gc: '', fantasia: ''};
+  // PVs: "PV : 123", "PV 123 nome", ou linhas só com o número
+  const pvSet = new Set();
+  for (const l of linhas) {
+    let m = l.match(/^p\.?\s*v\.?\s*:?\s*(\d{6,8})/i); if (m) pvSet.add(m[1]);
+    m = l.match(/^(\d{7})\b/); if (m) pvSet.add(m[1]);
+  }
+  p.pvs = [...pvSet];
+  const tudo = linhas.join(' ').toLowerCase();
+  if (/powerade|pwr/.test(tudo)) p.grupo = 'PWR500';
+  else if (/n[eé]ctar|nec\b/.test(tudo)) p.grupo = 'NEC1L';
+  else if (/frut/.test(tudo)) p.grupo = 'FRUT15';
+  // quantidade
+  let q = campo(/quantidade\s*:?\s*([\d.,]+)/i) || campo(/([\d.]+(?:,\d+)?)\s*(?:cx|cxs|caixas?|pacotes?)\b/i);
+  if (q) p.cx = parseCx(q);
+  // R$ por caixa
+  let r = campo(/(?:investimento\s*(?:por\s*cx)?|desconto|verba)\s*:?\s*(?:r\$)?\s*(\d+[.,]\d{1,2})/i) || campo(/r\$\s*(\d+[.,]\d{1,2})/i) || campo(/(\d+[.,]\d{2})\s*(?:pct|na caixa|por caixa|p\/\s*cx|\/cx)/i);
+  if (r) p.rs = parseRs(r);
+  p.sol = campo(/solicitante\s*:?\s*(.+)/i);
+  p.gc = campo(/ger[eê]ncia\s*:?\s*(.+)/i);
+  p.fantasia = campo(/fantasia\s*:?\s*(.+)/i);
+  return p;
+}
+$('#btnLer').onclick = () => {
+  const lista = lerMensagem($('#txtMsg').value);
+  const box = $('#chipsMsg'); box.innerHTML = '';
+  if (!lista.length) { msg('#msgPedido', 'Não encontrei PV nem quantidade na mensagem. Preencha os campos abaixo.', 'err'); return; }
+  msg('#msgPedido', '');
+  if (lista.length > 1) {
+    lista.forEach((p, i) => {
+      const c = document.createElement('button'); c.className = 'chip'; c.type = 'button';
+      c.textContent = `${i + 1}) ${p.fantasia || p.pvs.join(', ')} · ${GRUPOS[p.grupo] || '?'} · ${p.cx || '?'} cx`;
+      c.onclick = () => { box.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === c)); preencher(p); };
+      box.append(c);
+    });
+    box.firstChild.click();
+  } else preencher(lista[0]);
+};
+function preencher(p) {
+  $('#fPv').value = p.pvs.join(' ');
+  if (p.grupo) $('#fGrupo').value = p.grupo;
+  $('#fCx').value = p.cx != null ? p.cx : '';
+  $('#fRs').value = p.rs != null ? rs2(p.rs) : '';
+  $('#fSol').value = p.sol || '';
+  $('#fGc').value = p.gc || '';
+  buscarClientes();
+}
+
+// ===================== PV / rede =====================
+let clientes = [];   // PVs do pedido (com dados da base)
+let rede = [];       // lojas do mesmo Key Account
+let tBusca = null;
+$('#fPv').addEventListener('input', () => { clearTimeout(tBusca); tBusca = setTimeout(buscarClientes, 400); });
+async function buscarClientes() {
+  const v = $('#fPv').value.trim();
+  const sug = $('#sugPv');
+  const pvs = (v.match(/\d{6,8}/g) || []);
+  if (!pvs.length && v.length >= 3) {
+    const r = await api(`clientes?select=pv,nome,gerencia,key_account&nome=ilike.*${encodeURIComponent(v)}*&limit=15`);
+    sug.innerHTML = r.map((c) => `<div data-pv="${esc(c.pv)}"><b>${esc(c.pv)}</b> · ${esc(c.nome)} <span class="mut">${esc(c.gerencia || '')}</span></div>`).join('') || '<div class="mut">Nada encontrado</div>';
+    sug.classList.remove('hide');
+    sug.querySelectorAll('[data-pv]').forEach((d) => d.onclick = () => { $('#fPv').value = d.dataset.pv; sug.classList.add('hide'); buscarClientes(); });
+    return;
+  }
+  sug.classList.add('hide');
+  if (!pvs.length) { $('#cliBox').innerHTML = ''; clientes = []; rede = []; return; }
+  clientes = await api(`clientes?select=*&pv=in.${inList(pvs)}`);
+  const kas = [...new Set(clientes.map((c) => c.key_account).filter((k) => !semRede(k)))];
+  rede = kas.length ? await api(`clientes?select=*&key_account=in.${inList(kas)}&order=pv`) : [];
+  desenharClientes(pvs);
+}
+function desenharClientes(pvs) {
+  const box = $('#cliBox');
+  const faltam = pvs.filter((p) => !clientes.find((c) => c.pv === p));
+  let h = '';
+  const mostrar = rede.length > 1 ? clientes.slice(0, 1) : clientes;
+  mostrar.forEach((c) => { h += `<div class="cli"><b>${esc(c.nome)}</b> · PV ${esc(c.pv)}<br><span class="mut">${esc(c.gerencia || '')} · ${esc(c.supervisao || '')} · ${esc(c.segmento || '')}${semRede(c.key_account) ? '' : ' · Rede: ' + esc(nomeRede(c.key_account))}</span></div>`; });
+  if (faltam.length) h += `<div class="msg err">PV não encontrado na base: ${esc(faltam.join(', '))}. Confira o número.</div>`;
+  const extras = rede.filter((c) => !pvs.includes(c.pv));
+  if (rede.length > 1) {
+    h += `<div class="cli"><b>${esc(nomeRede(rede[0].key_account))}</b> tem ${rede.length} lojas. Marque as que entram na análise:<div class="lojas">` +
+      rede.map((c) => `<label><input type="checkbox" class="cbLoja" value="${esc(c.pv)}" ${pvs.includes(c.pv) || extras.length ? 'checked' : ''}>${esc(c.pv)} · ${esc(c.nome)}</label>`).join('') + '</div></div>';
+  }
+  box.innerHTML = h;
+  if (clientes[0] && clientes[0].gerencia) $('#fGc').value = clientes[0].gerencia;
+}
+function pvsSelecionados() {
+  const cbs = [...document.querySelectorAll('.cbLoja')];
+  if (cbs.length) return cbs.filter((c) => c.checked).map((c) => c.value);
+  return ($('#fPv').value.match(/\d{6,8}/g) || []);
+}
+
+// ===================== análise =====================
+let analise = null;   // análise atual
+let decisaoId = null; // id salvo (para atualizar)
+let emSalvo = null;   // data da decisão já salva
+$('#btnAnalisar').onclick = async () => {
+  msg('#msgPedido', '');
+  const pvs = pvsSelecionados();
+  const grupo = $('#fGrupo').value, cx = parseCx($('#fCx').value), rs = parseRs($('#fRs').value);
+  if (!pvs.length) return msg('#msgPedido', 'Informe o PV.', 'err');
+  if (!cx) return msg('#msgPedido', 'Informe as caixas pedidas.', 'err');
+  if (rs == null) return msg('#msgPedido', 'Informe o R$ por caixa.', 'err');
+  $('#btnAnalisar').disabled = true;
+  try {
+    analise = await calcularAnalise(pvs, grupo, cx, rs, $('#fSol').value.trim(), $('#fGc').value.trim());
+    decisaoId = null; emSalvo = null;
+    limparDecisao();
+    $('#resultado').classList.remove('hide');
+    await desenharPreview();
+    $('#resultado').scrollIntoView({behavior: 'smooth'});
+  } catch (e) { msg('#msgPedido', 'Erro na análise: ' + e.message, 'err'); }
+  $('#btnAnalisar').disabled = false;
+};
+
+async function calcularAnalise(pvs, grupo, cx, rs, sol, gc) {
+  const am = amHoje();
+  const meses = []; for (let k = N_HIST; k >= 1; k--) meses.push(amAdd(am, -k)); meses.push(am);
+  const ini = meses[0];
+  const [venda, contratos, verbas, cli] = await Promise.all([
+    api(`venda?select=pv,ano_mes,caixas&grupo=eq.${grupo}&pv=in.${inList(pvs)}&ano_mes=gte.${ini}`),
+    api(`contratos?select=pv,ano_mes,rs_cx,volume,contrato_sap,status&grupo=eq.${grupo}&pv=in.${inList(pvs)}&ano_mes=gte.${ini}`),
+    api(`verba_hist?select=pv,ano_mes,grupo,rs_cx,volume,solicitante&pv=in.${inList(pvs)}&ano_mes=gte.${Math.floor(am / 100) * 100 + 1}&order=ano_mes`),
+    api(`clientes?select=*&pv=in.${inList(pvs)}`)
+  ]);
+  const valido = (c) => c.contrato_sap && c.contrato_sap !== '-' && !/SEM SALDO|SEM RETORNO/i.test(c.status || '');
+  const linhas = meses.map((m) => {
+    const tot = venda.filter((v) => v.ano_mes === m).reduce((s, v) => s + (+v.caixas || 0), 0);
+    const cs = contratos.filter((c) => c.ano_mes === m && valido(c));
+    const con = cs.reduce((s, c) => s + (+c.volume || 0), 0);
+    const rsCon = con ? cs.reduce((s, c) => s + (+c.volume || 0) * (+c.rs_cx || 0), 0) / con : null;
+    return {am: m, label: amLabel(m), total: tot, contrato: con, rsCon, parcial: m === am};
+  });
+  const h6 = linhas.slice(0, N_HIST);
+  const mx = Math.max(0, ...h6.map((l) => l.total));
+  const med = h6.reduce((s, l) => s + l.total, 0) / N_HIST;
+  const cl = h6.filter((l) => l.contrato > 0);
+  const mediaCon = cl.length ? cl.reduce((s, l) => s + l.contrato, 0) / cl.length : null;
+  const maxCon = cl.length ? Math.max(...cl.map((l) => l.contrato)) : 0;
+  const ref = Math.max(mx, maxCon);
+  let veredito;
+  if (cx > ref * (1 + TOL)) veredito = 'Comprando mais';
+  else if (cx >= (mediaCon != null ? mediaCon * (1 - TOL) : med)) veredito = 'Mesmo volume';
+  else veredito = 'Menos que já compra';
+  const atual = linhas[N_HIST].total;
+  const pct = Math.round(atual / cx * 100);
+
+  // nome / rede
+  const kas = [...new Set(cli.map((c) => c.key_account).filter((k) => !semRede(k)))];
+  const ehRede = pvs.length > 1 && kas.length === 1;
+  const cliente = ehRede ? 'Rede ' + nomeRede(kas[0]).replace(/^rede\s+/i, '') : (cli[0] ? cli[0].nome : pvs.join(', '));
+  const gerencia = gc || (cli[0] && cli[0].gerencia) || '';
+
+  // observação automática
+  const obs = [];
+  if (pvs.length > 1) obs.push(`Soma de ${pvs.length} lojas${kas.length === 1 ? ' (' + nomeRede(kas[0]) + ')' : ''}.`);
+  if (cl.length) {
+    obs.push('Contrato em ' + cl.map((l) => `${l.label} (${fmtN(l.contrato)} cx${l.rsCon != null ? ' a ' + fmtRs(l.rsCon) : ''})`).join(', ') + '.');
+    const ult = cl[cl.length - 1];
+    if (ult.rsCon != null && rs > ult.rsCon * 1.05) obs.push(`R$/cx pedido (${fmtRs(rs)}) acima do último contrato (${fmtRs(ult.rsCon)}).`);
+  } else obs.push(`Sem contrato deste produto nos últimos ${N_HIST} meses.`);
+  const vh = verbas.filter((v) => v.grupo === grupo);
+  if (vh.length) obs.push('Verba adicional deste produto em ' + [...new Set(vh.map((v) => amLabel(v.ano_mes)))].join(', ') + '.');
+  if (veredito === 'Comprando mais' && mx > 0 && cx > mx * 3) obs.push(`Pedido é ${(cx / mx).toFixed(1).replace('.', ',')}x o maior mês: validar giro/ação.`);
+  if (mx === 0) obs.push('Cliente não comprou este produto no período: seria volume novo.');
+
+  return {
+    criado: new Date().toISOString(), am, cliente, pvs, key_account: kas[0] || null, gerencia, solicitante: sol,
+    grupo, produto: GRUPOS[grupo], cx, rs, invest: cx * rs, linhas, mx, med, mediaCon, veredito,
+    atual, pct, delta: cx - mx, obs: obs.join(' ')
+  };
+}
+
+// ===================== decisão =====================
+function limparDecisao() {
+  document.querySelectorAll('input[name=st]').forEach((r) => r.checked = false);
+  marcarStatus();
+  $('#dCx').value = analise ? analise.cx : '';
+  $('#dRs').value = analise ? rs2(analise.rs) : '';
+  $('#dMotivo').value = '';
+  msg('#msgDec', '');
+}
+function statusSel() { const r = document.querySelector('input[name=st]:checked'); return r ? r.value : null; }
+function marcarStatus() {
+  document.querySelectorAll('#stBox label').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
+  const st = statusSel();
+  $('#ajusteBox').classList.toggle('hide', st !== 'Aprovado com ajuste');
+}
+document.querySelectorAll('input[name=st]').forEach((r) => r.onchange = () => { marcarStatus(); desenharPreview(); });
+['#dCx', '#dRs', '#dMotivo', '#dPor'].forEach((s) => $(s).addEventListener('change', desenharPreview));
+function decisaoAtual() {
+  const st = statusSel();
+  if (!st) return null;
+  let cx = analise.cx, rs = analise.rs;
+  if (st === 'Aprovado com ajuste') { cx = parseCx($('#dCx').value) ?? cx; rs = parseRs($('#dRs').value) ?? rs; }
+  if (st === 'Reprovado') { cx = 0; rs = 0; }
+  return {status: st, cx, rs, motivo: $('#dMotivo').value.trim(), por: $('#dPor').value.trim(), em: emSalvo || new Date().toISOString()};
+}
+async function salvar(comDecisao) {
+  if (!analise) return;
+  const d = comDecisao ? decisaoAtual() : null;
+  if (comDecisao && !d) return msg('#msgDec', 'Escolha Aprovar, Aprovar c/ ajuste ou Reprovar.', 'err');
+  if (comDecisao && d.status !== 'Aprovado' && !d.motivo) return msg('#msgDec', 'Escreva o motivo/condição.', 'err');
+  if (comDecisao && !d.por) return msg('#msgDec', 'Preencha "Analisado por".', 'err');
+  if (d && d.por) { try { localStorage.setItem('vs_por', d.por); } catch (e) {} }
+  const row = {
+    ano_mes: analise.am, cliente: analise.cliente, pvs: analise.pvs, key_account: analise.key_account, gerencia: analise.gerencia,
+    solicitante: analise.solicitante, grupo: analise.grupo, caixas: analise.cx, rs_cx: analise.rs, veredito: analise.veredito,
+    analise: analise, mensagem: $('#txtMsg').value || null,
+    status: d ? d.status : 'Pendente', caixas_lib: d ? d.cx : null, rs_cx_lib: d ? d.rs : null,
+    motivo: d ? d.motivo : null, analisado_por: d ? d.por : ($('#dPor').value.trim() || null), decidido_em: d ? d.em : null
+  };
+  try {
+    if (decisaoId) await api(`solicitacoes?id=eq.${decisaoId}`, {method: 'PATCH', body: row});
+    else { const r = await api('solicitacoes', {method: 'POST', body: row, headers: {Prefer: 'return=representation'}}); decisaoId = r[0].id; }
+    msg('#msgDec', d ? 'Decisão salva. Já cai na planilha da analista.' : 'Análise salva como pendente.', 'okm');
+    await desenharPreview();
+  } catch (e) { msg('#msgDec', 'Não salvou: ' + e.message, 'err'); }
+}
+$('#btnSalvar').onclick = () => salvar(true);
+$('#btnPendente').onclick = () => salvar(false);
+
+// ===================== imagem =====================
+function desenharImagem(a, d) {
+  const W = 1080, pad = 56, x0 = pad + 32, wIn = W - 2 * pad - 64;
+  const F = (w, s) => `${w} ${s}px Arial, Helvetica, sans-serif`;
+  const meas = document.createElement('canvas').getContext('2d');
+  const wrap = (txt, font, maxW) => { meas.font = font; const out = []; let line = ''; String(txt || '').split(/\s+/).forEach((w) => { const t = line ? line + ' ' + w : w; if (meas.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); if (line) out.push(line); return out; };
+  const obsL = wrap(a.obs, F('normal', 26), wIn);
+  const motL = d && d.motivo ? wrap('Motivo / condição: ' + d.motivo, F('normal', 28), wIn) : [];
+  const blockH = 100 + 220 + 70 + 4 * 46 + 30 + obsL.length * 36 + 30;
+  const decH = d ? 70 + 50 + motL.length * 38 + 50 + 20 : 0;
+  const subL = wrap(`PV ${a.pvs.join(', ')} · ${a.gerencia || ''}${a.solicitante ? ' · Solicitante: ' + a.solicitante : ''}`, F('normal', 28), W - 2 * pad).slice(0, 3);
+  const top = 260 + subL.length * 34;
+  const H = top + blockH + (d ? decH + 30 : 0) + 90;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const vcol = a.veredito === 'Comprando mais' ? '#16a34a' : (a.veredito === 'Mesmo volume' ? '#d97706' : '#dc2626');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1f2937'; g.fillRect(0, 0, W, 120);
+  g.fillStyle = '#fff'; g.font = F('bold', 38); g.textBaseline = 'middle'; g.fillText('ANÁLISE DE VERBA ADICIONAL', pad, 60);
+  g.font = F('normal', 28); g.textAlign = 'right'; g.fillText(amLongo(a.am), W - pad, 60); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#111827'; g.font = F('bold', 50); g.fillText(wrap(a.cliente, F('bold', 50), W - 2 * pad)[0] || '', pad, 200);
+  g.fillStyle = '#6b7280'; g.font = F('normal', 28); subL.forEach((l, i) => g.fillText(l, pad, 245 + i * 34));
+  let y = top;
+  g.strokeStyle = vcol; g.lineWidth = 4; rr(pad, y, W - 2 * pad, blockH, 18); g.stroke();
+  g.fillStyle = '#111827'; g.font = F('bold', 36); g.fillText(a.produto, x0, y + 58);
+  g.font = F('bold', 24); const tag = a.veredito.toUpperCase(), tw = g.measureText(tag).width + 40;
+  g.fillStyle = vcol; rr(W - pad - 32 - tw, y + 26, tw, 44, 22); g.fill(); g.fillStyle = '#fff'; g.fillText(tag, W - pad - 32 - tw + 20, y + 56);
+  const ms = a.linhas, cats = ms.map((l) => l.label).concat(['Pedido']);
+  const cTop = y + 100, cH = 220, cBot = cTop + cH, slot = wIn / cats.length, bw = slot * 0.62;
+  const maxV = Math.max(1, a.cx, a.mx, ...ms.map((l) => l.total)) * 1.15, sy = (v) => cBot - (v / maxV) * cH;
+  ms.forEach((l, i) => {
+    const bx = x0 + i * slot + (slot - bw) / 2, tot = l.total, con = Math.min(l.contrato, tot), sem = tot - con;
+    g.globalAlpha = l.parcial ? 0.45 : 1;
+    if (sem > 0) { g.fillStyle = '#93c5fd'; g.fillRect(bx, sy(sem), bw, cBot - sy(sem)); }
+    if (con > 0) { g.fillStyle = '#1d4ed8'; g.fillRect(bx, sy(tot), bw, sy(sem) - sy(tot)); }
+    g.globalAlpha = 1; g.fillStyle = '#111827'; g.font = F('normal', 22); g.textAlign = 'center';
+    if (tot > 0) g.fillText(fmtN(tot), bx + bw / 2, sy(tot) - 8);
+    g.fillStyle = '#6b7280'; g.fillText(l.label + (l.parcial ? '*' : ''), bx + bw / 2, cBot + 32); g.textAlign = 'left';
+  });
+  const bx = x0 + ms.length * slot + (slot - bw) / 2;
+  g.fillStyle = vcol; g.fillRect(bx, sy(a.cx), bw, cBot - sy(a.cx));
+  g.fillStyle = '#111827'; g.font = F('bold', 24); g.textAlign = 'center'; g.fillText(fmtN(a.cx), bx + bw / 2, sy(a.cx) - 8);
+  g.fillStyle = vcol; g.font = F('bold', 22); g.fillText('Pedido', bx + bw / 2, cBot + 32); g.textAlign = 'left';
+  g.strokeStyle = '#9ca3af'; g.lineWidth = 2; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(x0, sy(a.mx)); g.lineTo(x0 + wIn, sy(a.mx)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = '#d1d5db'; g.beginPath(); g.moveTo(x0, cBot); g.lineTo(x0 + wIn, cBot); g.stroke();
+  let ly = cBot + 66;
+  g.font = F('normal', 20); g.fillStyle = '#6b7280'; g.fillText(`Escuro: com contrato · claro: sem contrato · tracejado: maior compra · *${amLabel(a.am)} parcial`, x0, ly); ly += 50;
+  g.font = F('normal', 30); g.fillStyle = '#111827'; g.fillText(`Pedido: ${fmtN(a.cx)} cx × ${fmtRs(a.rs)} = ${fmtRs(a.invest)}`, x0, ly); ly += 46;
+  g.font = F('normal', 26);
+  let ref = `Média ${N_HIST} meses: ${fmtN(a.med)} cx · maior mês: ${fmtN(a.mx)} cx`; if (a.mediaCon != null) ref += ` · média contratos: ${fmtN(a.mediaCon)} cx`;
+  g.fillText(ref, x0, ly); ly += 46;
+  g.fillText(`Pedido vs maior mês: ${a.delta > 0 ? '+' : a.delta < 0 ? '−' : ''}${fmtN(Math.abs(a.delta))} cx`, x0, ly); ly += 46;
+  const novTxt = `Já comprou em ${amLabel(a.am)}: ${fmtN(a.atual)} cx (${fmtN(a.pct)}% do pedido)` + (a.pct >= 100 ? ' · pedido já comprado' : '');
+  if (a.pct >= 50) { g.fillStyle = a.pct >= 100 ? '#fee2e2' : '#fef3c7'; rr(x0 - 14, ly - 32, wIn + 28, 46, 10); g.fill(); }
+  g.fillStyle = a.pct >= 100 ? '#b91c1c' : (a.pct >= 50 ? '#b45309' : '#111827'); g.font = F(a.pct >= 50 ? 'bold' : 'normal', 28); g.fillText(novTxt, x0, ly); ly += 50;
+  g.fillStyle = '#4b5563'; g.font = F('normal', 26); obsL.forEach((l) => { g.fillText(l, x0, ly); ly += 36; });
+  y += blockH + 30;
+  if (d) {
+    const dc = d.status === 'Aprovado' ? '#16a34a' : (d.status === 'Aprovado com ajuste' ? '#d97706' : '#dc2626');
+    const bg = d.status === 'Aprovado' ? '#dcfce7' : (d.status === 'Aprovado com ajuste' ? '#fef3c7' : '#fee2e2');
+    g.fillStyle = bg; rr(pad, y, W - 2 * pad, decH, 18); g.fill();
+    g.fillStyle = dc; g.font = F('bold', 40); g.fillText(d.status.toUpperCase(), x0, y + 58);
+    let dy = y + 110; g.fillStyle = '#111827'; g.font = F('bold', 30);
+    if (d.status === 'Reprovado') g.fillText('Verba não liberada', x0, dy);
+    else {
+      const ajustou = d.cx !== a.cx || Math.abs(d.rs - a.rs) > 0.0001;
+      g.fillText(`Liberado: ${fmtN(d.cx)} cx × ${fmtRs(d.rs)} = ${fmtRs(d.cx * d.rs)}`, x0, dy);
+      if (ajustou) { g.font = F('normal', 24); g.fillStyle = '#6b7280'; g.fillText(`(pedido: ${fmtN(a.cx)} cx × ${fmtRs(a.rs)} = ${fmtRs(a.invest)})`, x0, dy + 34); dy += 34; }
+    }
+    dy += 50; g.font = F('normal', 28); g.fillStyle = '#111827'; motL.forEach((l) => { g.fillText(l, x0, dy); dy += 38; });
+    y += decH + 30;
+  }
+  g.fillStyle = '#9ca3af'; g.font = F('normal', 22);
+  const quem = d && d.por ? ` · ${d.por}` : '';
+  g.fillText((d ? 'Decidido em ' + new Date(d.em).toLocaleDateString('pt-BR') + quem : 'Análise em ' + new Date().toLocaleDateString('pt-BR') + ' · aguardando aprovação'), pad, y + 40);
+  return c;
+}
+let imgAtual = null;
+async function desenharPreview() {
+  if (!analise) return;
+  const c = desenharImagem(analise, decisaoAtual());
+  imgAtual = c;
+  $('#preview').innerHTML = '';
+  const img = new Image(); img.src = c.toDataURL('image/png'); img.alt = 'Análise';
+  $('#preview').append(img);
+}
+const blobDe = (c) => new Promise((res) => c.toBlob(res, 'image/png'));
+const nomeArq = () => `Verba ${analise.cliente} - ${analise.produto}.png`.replace(/[\\/:*?"<>|]/g, '');
+$('#btnShare').onclick = async () => {
+  if (!imgAtual) return;
+  const blob = await blobDe(imgAtual), file = new File([blob], nomeArq(), {type: 'image/png'});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title: 'Análise de verba', text: `${analise.cliente} · ${analise.produto}`}); } catch (e) {}
+  } else { await copiar(); }
+};
+async function copiar() {
+  try { await navigator.clipboard.write([new ClipboardItem({'image/png': blobDe(imgAtual)})]); msg('#msgDec', 'Imagem copiada. Cole no WhatsApp (Ctrl+V).', 'okm'); }
+  catch (e) { msg('#msgDec', 'Este navegador não deixou copiar. Use "Baixar imagem".', 'err'); }
+}
+$('#btnCopiar').onclick = copiar;
+$('#btnBaixar').onclick = async () => {
+  const a = document.createElement('a'); a.href = imgAtual.toDataURL('image/png'); a.download = nomeArq(); document.body.append(a); a.click(); a.remove();
+};
+
+// ===================== histórico =====================
+function montarMesesHist() {
+  const am = amHoje(); const sel = $('#hMes'); sel.innerHTML = '';
+  for (let k = 0; k < 6; k++) { const m = amAdd(am, -k); sel.append(new Option(amLongo(m), m)); }
+}
+['#hMes', '#hSt', '#hGc'].forEach((s) => $(s).addEventListener('change', carregarHist));
+let histRows = [];
+async function carregarHist() {
+  const m = $('#hMes').value;
+  histRows = await api(`solicitacoes?select=*&ano_mes=eq.${m}&order=id.desc`);
+  const gcs = [...new Set(histRows.map((r) => r.gerencia).filter(Boolean))].sort();
+  const gSel = $('#hGc'), gAtual = gSel.value; gSel.innerHTML = '<option value="">Todas</option>' + gcs.map((g) => `<option>${esc(g)}</option>`).join(''); gSel.value = gcs.includes(gAtual) ? gAtual : '';
+  const st = $('#hSt').value, gc = $('#hGc').value;
+  const rows = histRows.filter((r) => (!st || r.status === st) && (!gc || r.gerencia === gc));
+  const cor = {Pendente: '#6b7280', Aprovado: '#16a34a', 'Aprovado com ajuste': '#d97706', Reprovado: '#dc2626'};
+  const lib = (r) => (r.status === 'Aprovado' || r.status === 'Aprovado com ajuste') ? (+r.caixas_lib || 0) * (+r.rs_cx_lib || 0) : 0;
+  $('#hTab tbody').innerHTML = rows.map((r) => `<tr class="click" data-id="${r.id}"><td><b>${esc(r.cliente)}</b><br><span class="mut">${esc(r.gerencia || '')}${r.solicitante ? ' · ' + esc(r.solicitante) : ''}</span></td><td>${esc(GRUPOS[r.grupo] || r.grupo)}</td><td class="n">${fmtN(r.caixas)} cx<br><span class="mut">${fmtRs(r.caixas * r.rs_cx)}</span></td><td><span class="pill" style="background:${cor[r.status]}">${esc(r.status)}</span></td><td class="n">${lib(r) ? fmtRs(lib(r)) : '–'}</td><td>${esc(r.analisado_por || '')}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Nada neste filtro.</td></tr>';
+  const tot = (f) => rows.filter(f).length;
+  $('#hResumo').textContent = `${rows.length} pedidos · ${tot((r) => r.status === 'Pendente')} pendentes · ${tot((r) => r.status.startsWith('Aprovado'))} aprovados · ${tot((r) => r.status === 'Reprovado')} reprovados · pedido ${fmtRs(rows.reduce((s, r) => s + r.caixas * r.rs_cx, 0))} · liberado ${fmtRs(rows.reduce((s, r) => s + lib(r), 0))}`;
+  document.querySelectorAll('#hTab tr.click').forEach((tr) => tr.onclick = () => abrirHist(+tr.dataset.id));
+}
+function abrirHist(id) {
+  const r = histRows.find((x) => x.id === id); if (!r || !r.analise) return;
+  analise = r.analise; decisaoId = r.id; emSalvo = r.decidido_em || null;
+  $('#txtMsg').value = r.mensagem || ''; $('#fPv').value = r.pvs.join(' '); $('#fGrupo').value = r.grupo;
+  $('#fCx').value = r.caixas; $('#fRs').value = rs2(r.rs_cx); $('#fSol').value = r.solicitante || ''; $('#fGc').value = r.gerencia || '';
+  $('#cliBox').innerHTML = ''; $('#chipsMsg').innerHTML = ''; msg('#msgPedido', 'Aberto do histórico: a análise mostra os dados do dia em que foi feita.', 'info');
+  document.querySelectorAll('input[name=st]').forEach((x) => x.checked = x.value === r.status);
+  marcarStatus();
+  $('#dCx').value = r.caixas_lib ?? r.caixas; $('#dRs').value = rs2(r.rs_cx_lib ?? r.rs_cx); $('#dMotivo').value = r.motivo || ''; if (r.analisado_por) $('#dPor').value = r.analisado_por;
+  msg('#msgDec', '');
+  $('#resultado').classList.remove('hide');
+  document.querySelector('nav button[data-tab=nova]').click();
+  desenharPreview().then(() => $('#resultado').scrollIntoView({behavior: 'smooth'}));
+}
+
+iniciar();
+</script>
+</body>
+</html>
